@@ -1,4 +1,6 @@
 import type { DailyReport, WorkItem } from '../types'
+import { todaySeoul } from './dates'
+import { stampItemForSection } from './itemDates'
 
 export type WorkSection = 'plan' | 'progress' | 'execution' | 'carryover'
 
@@ -81,6 +83,7 @@ export function moveItemBetweenSections(
   report: DailyReport,
   itemId: string,
   to: WorkSection,
+  date = todaySeoul(),
 ): DailyReport {
   const from = findItemSection(report, itemId)
   if (!from || from === to) return report
@@ -112,9 +115,21 @@ export function moveItemBetweenSections(
     }
   }
 
+  next = stampItemForSection(next, to, date)
+
   return {
     ...report,
     [from]: (report[from] ?? []).filter((i) => i.id !== itemId),
     [to]: [...(report[to] ?? []), next],
+  }
+}
+
+/** Remove one work item from whichever section holds it. */
+export function deleteItemFromReport(report: DailyReport, itemId: string): DailyReport {
+  const from = findItemSection(report, itemId)
+  if (!from) return report
+  return {
+    ...report,
+    [from]: (report[from] ?? []).filter((i) => i.id !== itemId),
   }
 }

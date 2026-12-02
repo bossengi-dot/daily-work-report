@@ -1,9 +1,11 @@
 import {
   applyEveningCarryTransfer,
   buildCarryoverItems,
+  deleteItemFromReport,
   moveItemBetweenSections,
 } from '../src/lib/carryover'
 import { nowStampSeoul, todaySeoul } from '../src/lib/dates'
+import { formatItemDate, stampItemForSection } from '../src/lib/itemDates'
 import type { DailyReport, WorkItem } from '../src/types'
 
 function item(id: string, text: string, status?: WorkItem['status']): WorkItem {
@@ -45,4 +47,38 @@ const today = todaySeoul()
 const stamp = nowStampSeoul(today)
 if (!stamp.startsWith(today + ' ')) throw new Error('stamp date')
 console.log('ok dates', today, stamp)
+
+const stamped = stampItemForSection(item('n1', '신규'), 'plan', '2026-12-02')
+if (stamped.plannedAt !== '2026-12-02') throw new Error('plannedAt missing')
+const started = stampItemForSection(stamped, 'progress', '2026-12-03')
+if (started.startedAt !== '2026-12-03' || started.plannedAt !== '2026-12-02') {
+  throw new Error('startedAt / plannedAt preserve failed')
+}
+const done = moveItemBetweenSections(
+  {
+    ...report,
+    plan: [started],
+    progress: [],
+    execution: [],
+    carryover: [],
+  },
+  'n1',
+  'execution',
+  '2026-12-04',
+)
+const doneItem = done.execution.find((i) => i.id === 'n1')
+if (!doneItem || doneItem.completedAt !== '2026-12-04') {
+  throw new Error('completedAt on move to execution failed')
+}
+if (formatItemDate(undefined) !== '—') throw new Error('backfill dash')
+if (formatItemDate('2026-12-04') !== '12-04') throw new Error('format MM-DD')
+console.log('ok item lifecycle dates')
+
+const deleted = deleteItemFromReport(report, 'pr1')
+if ((deleted.progress ?? []).some((i) => i.id === 'pr1')) {
+  throw new Error('deleteWorkItem failed')
+}
+if (deleted.plan.length !== report.plan.length) throw new Error('delete touched other section')
+console.log('ok delete item')
+
 console.log('ALL PASS')

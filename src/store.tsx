@@ -89,6 +89,7 @@ interface StoreValue {
     itemId: string,
     patch: Partial<WorkItem>,
   ) => Promise<void>
+  deleteWorkItem: (reportId: string, itemId: string) => Promise<void>
   addAttachmentUrl: (
     reportId: string,
     section: 'plan' | 'progress' | 'execution' | 'carryover',
@@ -454,6 +455,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [run],
   )
 
+  const deleteWorkItem = useCallback(
+    async (reportId: string, itemId: string) => {
+      await run({ type: 'deleteWorkItem', reportId, itemId })
+    },
+    [run],
+  )
+
   const addAttachmentUrl = useCallback(
     async (
       reportId: string,
@@ -686,6 +694,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addAdHocExecution,
       moveWorkItem,
       updateWorkItem,
+      deleteWorkItem,
       addAttachmentUrl,
       addLocalFileAttachment,
       setInstructionReflect,
@@ -734,6 +743,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       addAdHocExecution,
       moveWorkItem,
       updateWorkItem,
+      deleteWorkItem,
       addAttachmentUrl,
       addLocalFileAttachment,
       setInstructionReflect,

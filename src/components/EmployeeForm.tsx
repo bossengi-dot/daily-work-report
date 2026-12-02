@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { WorkSection } from '../lib/carryover'
 import { copyText } from '../lib/clipboard'
+import { formatItemDate } from '../lib/itemDates'
 import { isSafeAttachmentUrl } from '../lib/safeUrl'
 import { composeChatSummary } from '../lib/pushMessage'
 import { employeeStatusLabel } from '../lib/statusLabels'
@@ -154,7 +155,10 @@ function BlockerFields({
   )
 }
 
-/** Local-buffered memo so updateReport round-trips do not steal focus/cursor. */
+/**
+ * Uncontrolled memo: server state replace must never reset caret mid-IME/typing.
+ * External value syncs only when not focused; commit on blur.
+ */
 function MemoField({
   value,
   onCommit,
@@ -162,27 +166,47 @@ function MemoField({
   value: string
   onCommit: (memo: string) => void
 }) {
-  const [draft, setDraft] = useState(value)
+  const ref = useRef<HTMLTextAreaElement>(null)
   const focused = useRef(false)
+  const lastCommitted = useRef(value)
 
   useEffect(() => {
-    if (!focused.current) setDraft(value)
+    lastCommitted.current = value
+    if (!focused.current && ref.current && ref.current.value !== value) {
+      ref.current.value = value
+    }
   }, [value])
 
   return (
     <textarea
+      ref={ref}
       rows={3}
       placeholder="필요 시 메모"
-      value={draft}
+      defaultValue={value}
       onFocus={() => {
         focused.current = true
       }}
-      onChange={(e) => setDraft(e.target.value)}
       onBlur={() => {
         focused.current = false
-        if (draft !== value) onCommit(draft)
+        const next = ref.current?.value ?? ''
+        if (next !== lastCommitted.current) {
+          lastCommitted.current = next
+          onCommit(next)
+        }
       }}
     />
+  )
+}
+
+function ItemDateLine({ item }: { item: WorkItem }) {
+  return (
+    <div className="item-dates" title="계획 / 시작 / 완료 (Asia/Seoul)">
+      <span>계획 {formatItemDate(item.plannedAt)}</span>
+      <span className="item-dates-sep">·</span>
+      <span>시작 {formatItemDate(item.startedAt)}</span>
+      <span className="item-dates-sep">·</span>
+      <span>완료 {formatItemDate(item.completedAt)}</span>
+    </div>
   )
 }
 
@@ -350,7 +374,7 @@ function WorkItemRow({
   item: WorkItem
   highlight?: boolean
 }) {
-  const { updateWorkItem, moveWorkItem } = useStore()
+  const { updateWorkItem, moveWorkItem, deleteWorkItem } = useStore()
 
   const setBlocker = () => {
     const target = section === 'plan' || section === 'execution' ? 'progress' : section
@@ -363,16 +387,33 @@ function WorkItemRow({
     }
   }
 
+  const handleDelete = () => {
+    if (!window.confirm(`이 항목을 삭제할까요?\n\n${item.text}`)) return
+    void deleteWorkItem(reportId, item.id)
+  }
+
   return (
     <div
       className={`exec-row ${highlight ? 'blocker-flash' : ''}`}
       data-blocker-item={item.status === 'blocker' ? item.id : undefined}
     >
-      <EditableItemText
-        value={item.text}
-        onCommit={(text) => updateWorkItem(reportId, section, item.id, { text })}
-      />
+      <div className="exec-row-head">
+        <EditableItemText
+          value={item.text}
+          onCommit={(text) => updateWorkItem(reportId, section, item.id, { text })}
+        />
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm item-delete"
+          title="항목 삭제"
+          aria-label="항목 삭제"
+          onClick={handleDelete}
+        >
+          삭제
+        </button>
+      </div>
       {item.isAdHoc && <span className="ad-hoc-tag">계획 외</span>}
+      <ItemDateLine item={item} />
       <div className="item-meta">
         {section === 'carryover' && <CarryBadge days={item.consecutiveDays} />}
         <StatusControls

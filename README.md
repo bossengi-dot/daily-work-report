@@ -8,7 +8,8 @@
 
 - `AUTH_MODE` 미설정 또는 `cursor`
 - Cursor private/team 앱 로그인(SSO)
-- 첫 로그인 사용자가 관리자
+- 첫 관리자는 `BOOTSTRAP_MANAGER_EMAIL`(및/또는 `BOOTSTRAP_MANAGER_CURSOR_SUB`)과 일치하는 계정만 자동 승격 (임의 첫 로그인 승격 없음)
+- 직원은 가입 신청 → 관리자 승인
 
 ### NAS / 시놀로지 (로컬)
 

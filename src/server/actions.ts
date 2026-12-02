@@ -427,7 +427,21 @@ export async function runAction(
     }
     case 'updateReport': {
       if (!canEditReport(session, state, action.reportId)) return fail('forbidden')
-      state = mapReport(state, action.reportId, (r) => ({ ...r, ...action.patch }))
+      // Employees may only update memo; submission/status fields use dedicated actions.
+      let patch: Partial<DailyReport> = action.patch
+      if (!isManager(session)) {
+        const memo =
+          typeof action.patch.memo === 'string' ? action.patch.memo : undefined
+        if (memo === undefined) {
+          return fail('forbidden', '직원은 메모만 수정할 수 있습니다.')
+        }
+        patch = { memo }
+      } else {
+        // Managers also cannot reassign report ownership via patch.
+        const { id: _id, employeeId: _eid, date: _date, ...rest } = action.patch
+        patch = rest
+      }
+      state = mapReport(state, action.reportId, (r) => ({ ...r, ...patch }))
       break
     }
     case 'saveDraft': {

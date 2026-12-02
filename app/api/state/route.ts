@@ -3,6 +3,7 @@ import {
   requireViewer,
   resolveViewerSession,
 } from '../../../src/server/auth'
+import { scopeAppStateForViewer } from '../../../src/server/scopeState'
 import { loadAppState } from '../../../src/server/stateRepo'
 
 export const dynamic = 'force-dynamic'
@@ -20,6 +21,9 @@ export async function GET(request: Request) {
     )
     return jsonNoStore({ session, state: null, joinPending })
   }
-  const state = await loadAppState(session.stage)
+  const state = scopeAppStateForViewer(
+    await loadAppState(session.stage),
+    session,
+  )
   return jsonNoStore({ session, state, joinPending: false })
 }

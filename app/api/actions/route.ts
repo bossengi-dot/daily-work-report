@@ -5,6 +5,7 @@ import {
   requireViewer,
   resolveViewerSession,
 } from '../../../src/server/auth'
+import { scopeAppStateForViewer } from '../../../src/server/scopeState'
 
 export const dynamic = 'force-dynamic'
 
@@ -30,5 +31,9 @@ export async function POST(request: Request) {
   const result = await runAction(session.stage, session, body.action)
   const status = result.ok ? 200 : result.error === 'forbidden' ? 403 : 400
   const fresh = await resolveViewerSession(identity)
-  return jsonNoStore({ ...result, session: fresh }, status)
+  const scoped =
+    result.state !== undefined
+      ? { ...result, state: scopeAppStateForViewer(result.state, fresh) }
+      : result
+  return jsonNoStore({ ...scoped, session: fresh }, status)
 }

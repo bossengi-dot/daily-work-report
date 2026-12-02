@@ -144,7 +144,22 @@ export async function deleteRole(
   ])
 }
 
-/** First signed-in person becomes manager when none exist. API keys never bootstrap. */
+/** Explicit Cursor owner bootstrap (email and/or cursor sub). Never first-login. */
+function isDesignatedCursorBootstrapManager(identity: VerifiedIdentity): boolean {
+  const email = process.env.BOOTSTRAP_MANAGER_EMAIL?.trim().toLowerCase() ?? ''
+  const sub = process.env.BOOTSTRAP_MANAGER_CURSOR_SUB?.trim() ?? ''
+  if (sub && identity.sub === sub) return true
+  const idEmail = identity.email?.trim().toLowerCase() ?? ''
+  if (email && idEmail && idEmail === email) return true
+  return false
+}
+
+/**
+ * Resolve role for the signed-in viewer.
+ * - Local: manager via BOOTSTRAP_MANAGER_EMAIL/PASSWORD account only.
+ * - Cursor: manager only when no managers exist AND identity matches
+ *   BOOTSTRAP_MANAGER_EMAIL or BOOTSTRAP_MANAGER_CURSOR_SUB. API keys never bootstrap.
+ */
 export async function resolveViewerSession(
   identity: VerifiedIdentity,
 ): Promise<ViewerSession> {
@@ -153,10 +168,9 @@ export async function resolveViewerSession(
     identity.name?.trim() || identity.email?.trim() || '사용자'
   let roleRow = await loadRole(stage, identity.sub)
 
-  // Local mode: manager is created via BOOTSTRAP_MANAGER_* only (no auto first-login).
   if (!roleRow && identity.kind === 'person' && authMode() !== 'local') {
     const managers = await countManagers(stage)
-    if (managers === 0) {
+    if (managers === 0 && isDesignatedCursorBootstrapManager(identity)) {
       roleRow = await upsertRole({
         stage,
         cursorSub: identity.sub,

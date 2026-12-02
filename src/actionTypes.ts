@@ -46,6 +46,11 @@ export type ClientAction =
       patch: Partial<WorkItem>
     }
   | {
+      type: 'deleteWorkItem'
+      reportId: string
+      itemId: string
+    }
+  | {
       type: 'addAttachmentUrl'
       reportId: string
       section: 'plan' | 'progress' | 'execution' | 'carryover'

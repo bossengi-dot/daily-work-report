@@ -457,6 +457,40 @@ a {
   background: white;
 }
 
+.exec-row-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exec-row-head .item-text-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-delete {
+  flex-shrink: 0;
+  color: var(--slate-400);
+}
+
+.item-delete:hover {
+  color: var(--red-600);
+}
+
+.item-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--slate-400);
+  letter-spacing: 0.01em;
+}
+
+.item-dates-sep {
+  color: var(--slate-300);
+}
+
 .item-meta {
   display: flex;
   flex-wrap: wrap;

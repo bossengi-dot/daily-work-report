@@ -1,10 +1,12 @@
 import type { ClientAction } from '../actionTypes'
 import {
   applyEveningCarryTransfer,
+  deleteItemFromReport,
   moveItemBetweenSections,
   type WorkSection,
 } from '../lib/carryover'
-import { nowStampSeoul } from '../lib/dates'
+import { nowStampSeoul, todaySeoul } from '../lib/dates'
+import { stampItemForSection } from '../lib/itemDates'
 import { sanitizeAttachmentUrl } from '../lib/safeUrl'
 import type {
   AppSettings,
@@ -14,7 +16,6 @@ import type {
   DailyReport,
   Employee,
   JoinApplication,
-  WorkItem,
 } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
 import { createSeed } from '../seed'
@@ -507,16 +508,21 @@ export async function runAction(
     }
     case 'checkPlanItem': {
       if (!canEditReport(session, state, action.reportId)) return fail('forbidden')
+      const day = todaySeoul()
       state = mapReport(state, action.reportId, (r) => {
         const item = r.plan.find((p) => p.id === action.planItemId)
         if (!item) return r
-        const moved: WorkItem = {
-          ...item,
-          id: uid('x'),
-          fromPlanId: item.id,
-          status: 'in_progress',
-          checked: undefined,
-        }
+        const moved = stampItemForSection(
+          {
+            ...item,
+            id: uid('x'),
+            fromPlanId: item.id,
+            status: 'in_progress',
+            checked: undefined,
+          },
+          'progress',
+          day,
+        )
         return {
           ...r,
           plan: r.plan.filter((p) => p.id !== action.planItemId),
@@ -528,16 +534,21 @@ export async function runAction(
     case 'addPlanItem': {
       if (!canEditReport(session, state, action.reportId)) return fail('forbidden')
       if (!action.text.trim()) return fail('invalid')
+      const day = todaySeoul()
       state = mapReport(state, action.reportId, (r) => ({
         ...r,
         plan: [
           ...r.plan,
-          {
-            id: uid('p'),
-            text: action.text.trim(),
-            attachments: [],
-            checked: false,
-          },
+          stampItemForSection(
+            {
+              id: uid('p'),
+              text: action.text.trim(),
+              attachments: [],
+              checked: false,
+            },
+            'plan',
+            day,
+          ),
         ],
       }))
       break
@@ -545,17 +556,22 @@ export async function runAction(
     case 'addAdHocExecution': {
       if (!canEditReport(session, state, action.reportId)) return fail('forbidden')
       if (!action.text.trim()) return fail('invalid')
+      const day = todaySeoul()
       state = mapReport(state, action.reportId, (r) => ({
         ...r,
         progress: [
           ...(r.progress ?? []),
-          {
-            id: uid('x'),
-            text: action.text.trim(),
-            status: 'in_progress',
-            isAdHoc: true,
-            attachments: [],
-          },
+          stampItemForSection(
+            {
+              id: uid('x'),
+              text: action.text.trim(),
+              status: 'in_progress',
+              isAdHoc: true,
+              attachments: [],
+            },
+            'progress',
+            day,
+          ),
         ],
       }))
       break
@@ -566,8 +582,9 @@ export async function runAction(
       if (!['plan', 'progress', 'execution', 'carryover'].includes(to)) {
         return fail('invalid')
       }
+      const day = todaySeoul()
       state = mapReport(state, action.reportId, (r) =>
-        moveItemBetweenSections(r, action.itemId, to),
+        moveItemBetweenSections(r, action.itemId, to, day),
       )
       break
     }
@@ -583,6 +600,13 @@ export async function runAction(
           ),
         }
       })
+      break
+    }
+    case 'deleteWorkItem': {
+      if (!canEditReport(session, state, action.reportId)) return fail('forbidden')
+      state = mapReport(state, action.reportId, (r) =>
+        deleteItemFromReport(r, action.itemId),
+      )
       break
     }
     case 'addAttachmentUrl': {

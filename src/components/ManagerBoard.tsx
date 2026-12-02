@@ -14,6 +14,7 @@ import {
   managerDisplayStatus,
   type ManagerDisplayStatus,
 } from '../lib/statusLabels'
+import { formatItemDate } from '../lib/itemDates'
 import { useStore } from '../store'
 import {
   isEveningDone,
@@ -494,7 +495,14 @@ export function ManagerBoard() {
                   ) : (
                     <ul>
                       {selected.report.plan.map((p) => (
-                        <li key={p.id}>{p.text}</li>
+                        <li key={p.id}>
+                          {p.text}
+                          <div className="item-dates">
+                            계획 {formatItemDate(p.plannedAt)} · 시작{' '}
+                            {formatItemDate(p.startedAt)} · 완료{' '}
+                            {formatItemDate(p.completedAt)}
+                          </div>
+                        </li>
                       ))}
                     </ul>
                   )}
@@ -516,6 +524,11 @@ export function ManagerBoard() {
                             <span className="badge badge-progress">진행</span>
                           )}
                           {x.isAdHoc && <span className="ad-hoc-tag">계획 외</span>}
+                          <div className="item-dates">
+                            계획 {formatItemDate(x.plannedAt)} · 시작{' '}
+                            {formatItemDate(x.startedAt)} · 완료{' '}
+                            {formatItemDate(x.completedAt)}
+                          </div>
                         </li>
                       ))}
                     </ul>
@@ -533,6 +546,11 @@ export function ManagerBoard() {
                           <span className="badge badge-progress">진행</span>
                         )}
                         {x.isAdHoc && <span className="ad-hoc-tag">계획 외</span>}
+                        <div className="item-dates">
+                          계획 {formatItemDate(x.plannedAt)} · 시작{' '}
+                          {formatItemDate(x.startedAt)} · 완료{' '}
+                          {formatItemDate(x.completedAt)}
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -550,6 +568,11 @@ export function ManagerBoard() {
                               연속 {c.consecutiveDays}일
                             </span>
                           )}
+                          <div className="item-dates">
+                            계획 {formatItemDate(c.plannedAt)} · 시작{' '}
+                            {formatItemDate(c.startedAt)} · 완료{' '}
+                            {formatItemDate(c.completedAt)}
+                          </div>
                         </li>
                       ))}
                     </ul>

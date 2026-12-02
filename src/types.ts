@@ -55,6 +55,12 @@ export interface WorkItem {
   fromPlanId?: string
   isAdHoc?: boolean
   checked?: boolean
+  /** Asia/Seoul YYYY-MM-DD when first entered 계획 */
+  plannedAt?: string
+  /** Asia/Seoul YYYY-MM-DD when first entered 진행 (or ad-hoc start) */
+  startedAt?: string
+  /** Asia/Seoul YYYY-MM-DD when moved to 실행(완료) */
+  completedAt?: string
 }
 
 export interface CeoInstruction {

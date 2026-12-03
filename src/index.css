@@ -1333,7 +1333,7 @@ a {
 }
 
 .sidenav {
-  width: 148px;
+  width: 168px;
   flex-shrink: 0;
   background: var(--slate-800);
   color: white;
@@ -1345,11 +1345,11 @@ a {
 
 .sidenav-brand {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
   font-weight: 700;
   font-size: 13px;
-  padding: 4px 6px 12px;
+  padding: 4px 4px 12px;
 }
 
 .sidenav nav {
@@ -1902,4 +1902,282 @@ tr.row-bar.bar-missing td:first-child {
   .login-card {
     width: min(460px, 100%);
   }
+
+  .brief-edit-row.schedule {
+    grid-template-columns: 1fr;
+  }
+
+  .topnav .brand-block.compact {
+    max-width: 160px;
+  }
+}
+
+/* —— Company brand —— */
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-block .brand-logo {
+  display: block;
+  object-fit: contain;
+  border-radius: 6px;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.brand-block.compact .brand-logo {
+  width: 44px;
+  height: 30px;
+}
+
+.brand-block:not(.compact) .brand-logo {
+  width: 72px;
+  height: 48px;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.brand-app {
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.brand-motto {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.35;
+  opacity: 0.85;
+}
+
+.brand-block-dark .brand-app,
+.brand-block-dark .brand-motto {
+  color: var(--slate-100);
+}
+
+.brand-block-light .brand-app {
+  color: var(--slate-900);
+  font-size: 16px;
+}
+
+.brand-block-light .brand-motto {
+  color: var(--slate-600);
+  font-size: 12px;
+}
+
+.topnav .brand {
+  min-width: 0;
+}
+
+.topnav .brand-block.compact {
+  max-width: 220px;
+}
+
+.sidenav-brand .brand-block {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.sidenav-brand .brand-logo {
+  width: 120px;
+  height: auto;
+  max-width: 100%;
+}
+
+.sidenav-brand .brand-app {
+  font-size: 12px;
+}
+
+.sidenav-brand .brand-motto {
+  font-size: 9px;
+  white-space: normal;
+}
+
+/* —— 금주 주요 briefing —— */
+.weekly-brief {
+  margin-bottom: 14px;
+}
+
+.brief-pin.sticky-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border-radius: 10px;
+  white-space: normal;
+  text-align: left;
+  cursor: default;
+}
+
+.brief-pin-label {
+  flex-shrink: 0;
+  background: #f59e0b;
+  color: #78350f;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.brief-panel h2 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+
+.brief-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.brief-head p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--slate-500);
+}
+
+.brief-body {
+  display: grid;
+  gap: 12px;
+}
+
+.brief-row {
+  display: grid;
+  gap: 4px;
+}
+
+.brief-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--slate-500);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.brief-goal {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--slate-800);
+  line-height: 1.45;
+}
+
+.brief-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.brief-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: baseline;
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 6px 8px;
+  background: var(--slate-50);
+  border-radius: 8px;
+  border: 1px solid var(--slate-200);
+}
+
+.brief-list li strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--teal-700);
+  min-width: 5.5rem;
+}
+
+.brief-list li em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--slate-500);
+}
+
+.brief-list.plain li {
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+}
+
+.brief-list.plain li::before {
+  content: '·';
+  color: var(--slate-400);
+  margin-right: 2px;
+}
+
+.brief-edit {
+  display: grid;
+  gap: 14px;
+}
+
+.brief-field {
+  display: grid;
+  gap: 6px;
+}
+
+.brief-field > span,
+.brief-field-head span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--slate-600);
+}
+
+.brief-field input[type='text'],
+.brief-field input:not([type]),
+.brief-field input[type='date'],
+.brief-edit-row input {
+  width: 100%;
+  border: 1px solid var(--slate-200);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--white);
+  color: var(--slate-800);
+}
+
+.brief-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.brief-edit-rows {
+  display: grid;
+  gap: 8px;
+}
+
+.brief-edit-row {
+  display: grid;
+  gap: 6px;
+  align-items: center;
+}
+
+.brief-edit-row.schedule {
+  grid-template-columns: 9rem 1.4fr 0.9fr 0.9fr auto;
+}
+
+.brief-edit-row.note {
+  grid-template-columns: 1fr auto;
+}
+
+.brief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }

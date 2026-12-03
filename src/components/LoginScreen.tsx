@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useStore } from '../store'
+import { BrandBlock } from './BrandBlock'
 
 type LocalTab = 'login' | 'register' | 'join'
 
@@ -104,13 +105,10 @@ export function LoginScreen() {
     return (
       <div className="login-page">
         <div className="login-card panel">
-          <div className="brand" style={{ marginBottom: 8 }}>
-            <div className="brand-mark" style={{ width: 36, height: 36 }}>
-              일
-            </div>
-            <div>
-              <strong style={{ fontSize: 18 }}>일일업무보고</strong>
-              <div className="hint">NAS 로컬 로그인 (이메일·비밀번호)</div>
+          <div style={{ marginBottom: 8 }}>
+            <BrandBlock tone="light" />
+            <div className="hint" style={{ marginTop: 6 }}>
+              NAS 로컬 로그인 (이메일·비밀번호)
             </div>
           </div>
 
@@ -241,13 +239,10 @@ export function LoginScreen() {
     return (
       <div className="login-page">
         <div className="login-card panel">
-          <div className="brand" style={{ marginBottom: 8 }}>
-            <div className="brand-mark" style={{ width: 36, height: 36 }}>
-              일
-            </div>
-            <div>
-              <strong style={{ fontSize: 18 }}>일일업무보고</strong>
-              <div className="hint">Cursor 로그인 필요</div>
+          <div style={{ marginBottom: 8 }}>
+            <BrandBlock tone="light" />
+            <div className="hint" style={{ marginTop: 6 }}>
+              Cursor 로그인 필요
             </div>
           </div>
           <p style={{ marginTop: 12 }}>{authError}</p>
@@ -267,17 +262,12 @@ export function LoginScreen() {
   return (
     <div className="login-page">
       <div className="login-card panel">
-        <div className="brand" style={{ marginBottom: 8 }}>
-          <div className="brand-mark" style={{ width: 36, height: 36 }}>
-            일
-          </div>
-          <div>
-            <strong style={{ fontSize: 18 }}>일일업무보고</strong>
-            <div className="hint">
-              {authMode === 'local'
-                ? '로컬 계정 · 역할 배정 대기'
-                : 'Cursor 계정으로 인증됩니다'}
-            </div>
+        <div style={{ marginBottom: 8 }}>
+          <BrandBlock tone="light" />
+          <div className="hint" style={{ marginTop: 6 }}>
+            {authMode === 'local'
+              ? '로컬 계정 · 역할 배정 대기'
+              : 'Cursor 계정으로 인증됩니다'}
           </div>
         </div>
 

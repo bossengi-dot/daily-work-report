@@ -8,6 +8,11 @@ import {
 import { nowStampSeoul, todaySeoul } from '../lib/dates'
 import { stampItemForSection } from '../lib/itemDates'
 import { sanitizeAttachmentUrl } from '../lib/safeUrl'
+import {
+  emptyWeeklyBriefing,
+  normalizeWeeklyBriefing,
+  stampBriefing,
+} from '../lib/weeklyBrief'
 import type {
   AppSettings,
   AppState,
@@ -16,6 +21,8 @@ import type {
   DailyReport,
   Employee,
   JoinApplication,
+  WeeklyBriefNote,
+  WeeklyBriefSchedule,
 } from '../types'
 import { DEFAULT_SETTINGS } from '../types'
 import { createSeed } from '../seed'
@@ -142,6 +149,37 @@ function mapReport(
     ...state,
     reports: state.reports.map((r) => (r.id === reportId ? fn(r) : r)),
   }
+}
+
+function sanitizeSchedules(raw: WeeklyBriefSchedule[]): WeeklyBriefSchedule[] {
+  return raw
+    .filter((s) => s && typeof s === 'object')
+    .slice(0, 40)
+    .map((s) => ({
+      id: typeof s.id === 'string' && s.id ? s.id.slice(0, 64) : uid('sch'),
+      date: typeof s.date === 'string' ? s.date.slice(0, 10) : '',
+      title: typeof s.title === 'string' ? s.title.trim().slice(0, 120) : '',
+      owner:
+        typeof s.owner === 'string' && s.owner.trim()
+          ? s.owner.trim().slice(0, 60)
+          : undefined,
+      place:
+        typeof s.place === 'string' && s.place.trim()
+          ? s.place.trim().slice(0, 80)
+          : undefined,
+    }))
+    .filter((s) => s.title || s.date)
+}
+
+function sanitizeNotes(raw: WeeklyBriefNote[]): WeeklyBriefNote[] {
+  return raw
+    .filter((n) => n && typeof n === 'object')
+    .slice(0, 30)
+    .map((n) => ({
+      id: typeof n.id === 'string' && n.id ? n.id.slice(0, 64) : uid('note'),
+      text: typeof n.text === 'string' ? n.text.trim().slice(0, 200) : '',
+    }))
+    .filter((n) => n.text)
 }
 
 export async function runAction(
@@ -961,6 +999,59 @@ export async function runAction(
           : `${nextName} 구성원 정보를 저장했습니다.`
       employeeId = action.employeeId
       name = nextName
+      break
+    }
+    case 'updateWeeklyBriefing': {
+      if (!isManager(session)) return fail('forbidden')
+      const weekStart = action.weekStart?.trim() || state.weekRange.start
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(weekStart)) {
+        return fail('invalid', '주간 시작일이 올바르지 않습니다.')
+      }
+      const existing =
+        (state.weeklyBriefings ?? []).find((b) => b.weekStart === weekStart) ??
+        emptyWeeklyBriefing(weekStart)
+      const nextSchedules =
+        action.patch.schedules !== undefined
+          ? sanitizeSchedules(action.patch.schedules)
+          : existing.schedules
+      const nextDeadlines =
+        action.patch.deadlines !== undefined
+          ? sanitizeNotes(action.patch.deadlines)
+          : existing.deadlines
+      const nextRisks =
+        action.patch.risks !== undefined
+          ? sanitizeNotes(action.patch.risks)
+          : existing.risks
+      const merged = stampBriefing(
+        normalizeWeeklyBriefing(
+          {
+            ...existing,
+            goal:
+              action.patch.goal !== undefined
+                ? String(action.patch.goal).slice(0, 200)
+                : existing.goal,
+            schedules: nextSchedules,
+            deadlines: nextDeadlines,
+            risks: nextRisks,
+            pinNotice:
+              action.patch.pinNotice !== undefined
+                ? String(action.patch.pinNotice).slice(0, 300)
+                : existing.pinNotice,
+          },
+          weekStart,
+        ),
+        state.currentDate,
+      )
+      const others = (state.weeklyBriefings ?? []).filter(
+        (b) => b.weekStart !== weekStart,
+      )
+      state = {
+        ...state,
+        weeklyBriefings: [...others, merged].sort((a, b) =>
+          a.weekStart.localeCompare(b.weekStart),
+        ),
+      }
+      message = '금주 주요를 저장했습니다.'
       break
     }
     default:

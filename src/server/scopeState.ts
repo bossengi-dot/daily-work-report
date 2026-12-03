@@ -19,6 +19,8 @@ export function scopeAppStateForViewer(
       reports: state.reports.filter((r) => r.employeeId === eid),
       topics: [],
       weeklyTodos: (state.weeklyTodos ?? []).filter((t) => t.assigneeId === eid),
+      // Company-wide: employees always receive 금주 주요
+      weeklyBriefings: state.weeklyBriefings ?? [],
       joinApplications: [],
     }
   }
@@ -29,6 +31,7 @@ export function scopeAppStateForViewer(
     reports: [],
     topics: [],
     weeklyTodos: [],
+    weeklyBriefings: [],
     joinApplications: [],
   }
 }

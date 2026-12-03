@@ -37,6 +37,16 @@ const state: AppState = {
     },
   ],
   topics: [{ id: 't1', date: '2026-12-02', weekday: '수', title: 'x', status: 'done', people: ['A'] }],
+  weeklyBriefings: [
+    {
+      weekStart: '2026-12-01',
+      goal: 'shared goal',
+      schedules: [],
+      deadlines: [],
+      risks: [],
+      pinNotice: '핀 공지',
+    },
+  ],
   weeklyTodos: [
     {
       id: 'w1',
@@ -101,6 +111,12 @@ if (scoped.topics.length !== 0) throw new Error('topics should be empty for empl
 if (scoped.joinApplications.length !== 0) throw new Error('joins leaked')
 if (scoped.weeklyTodos.length !== 1 || scoped.weeklyTodos[0]?.assigneeId !== 'e1') {
   throw new Error('weeklyTodos not scoped')
+}
+if (
+  scoped.weeklyBriefings.length !== 1 ||
+  scoped.weeklyBriefings[0]?.pinNotice !== '핀 공지'
+) {
+  throw new Error('weeklyBriefings should remain visible to employees')
 }
 
 const mgr: ViewerSession = { ...empSession, role: 'manager', employeeId: null }

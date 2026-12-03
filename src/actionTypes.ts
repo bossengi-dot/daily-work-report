@@ -6,6 +6,7 @@ import type {
   OooPeriod,
   ReflectStatus,
   ReportStatus,
+  WeeklyBriefing,
   WorkItem,
 } from './types'
 
@@ -80,4 +81,15 @@ export type ClientAction =
       email?: string
       /** Local AUTH_MODE: optional password reset / set (8+ chars). Empty = no change. */
       password?: string
+    }
+  | {
+      type: 'updateWeeklyBriefing'
+      /** Defaults to current Asia/Seoul week start when omitted */
+      weekStart?: string
+      patch: Partial<
+        Pick<
+          WeeklyBriefing,
+          'goal' | 'schedules' | 'deadlines' | 'risks' | 'pinNotice'
+        >
+      >
     }

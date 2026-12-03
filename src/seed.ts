@@ -543,6 +543,37 @@ export function createSeed(): AppState {
     reports,
     topics: [],
     weeklyTodos: [],
+    weeklyBriefings: [
+      {
+        weekStart: '2026-09-14',
+        goal: '콘젯 Nalta·출장 정산 마무리, 현장 스키드 일정 준수',
+        schedules: [
+          {
+            id: 'sch-seed-1',
+            date: '2026-09-15',
+            title: '콘젯 Nalta 점검',
+            owner: '박도형',
+            place: '기술실',
+          },
+          {
+            id: 'sch-seed-2',
+            date: '2026-09-17',
+            title: '주간 진행 공유',
+            owner: '전체',
+            place: '회의실 / Works',
+          },
+        ],
+        deadlines: [
+          { id: 'dl-seed-1', text: '독일 출장 정산 보고 — 09-17' },
+          { id: 'dl-seed-2', text: 'KTR 커플링 납기 회신 — 외부' },
+        ],
+        risks: [
+          { id: 'rk-seed-1', text: '에어팬쿨러 배송 지연 시 현장 일정 영향' },
+        ],
+        pinNotice: '금주 현장 출입 시 안전모·명찰 필수',
+        updatedAt: '2026-09-14 09:00',
+      },
+    ],
     joinApplications: [],
   }
 }

@@ -15,6 +15,7 @@ import {
   type ItemStatus,
   type WorkItem,
 } from '../types'
+import { WeeklyBriefPanel } from './WeeklyBriefPanel'
 
 function CarryBadge({ days }: { days?: number }) {
   if (!days || days < 1) return null
@@ -542,6 +543,8 @@ export function EmployeeForm() {
           </p>
         </div>
       </div>
+
+      <WeeklyBriefPanel key={state.weekRange.start} />
 
       {ooo && (
         <div className="ooo-banner">

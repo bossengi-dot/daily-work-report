@@ -21,6 +21,7 @@ import type {
   ReportStatus,
   RoleView,
   Session,
+  WeeklyBriefing,
   WorkItem,
 } from './types'
 import { createSeed } from './seed'
@@ -136,6 +137,12 @@ interface StoreValue {
     password?: string
   }) => Promise<{ ok: boolean; employeeId?: string; message?: string }>
   deleteMember: (employeeId: string) => Promise<{ ok: boolean; message?: string }>
+  updateWeeklyBriefing: (
+    patch: Partial<
+      Pick<WeeklyBriefing, 'goal' | 'schedules' | 'deadlines' | 'risks' | 'pinNotice'>
+    >,
+    weekStart?: string,
+  ) => Promise<{ ok: boolean; message?: string }>
   fetchMembers: () => Promise<
     | {
         ok: true
@@ -636,6 +643,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [run],
   )
 
+  const updateWeeklyBriefing = useCallback(
+    async (
+      patch: Partial<
+        Pick<WeeklyBriefing, 'goal' | 'schedules' | 'deadlines' | 'risks' | 'pinNotice'>
+      >,
+      weekStart?: string,
+    ) => {
+      const result = await run({ type: 'updateWeeklyBriefing', patch, weekStart })
+      return { ok: result.ok, message: result.message }
+    },
+    [run],
+  )
+
   const fetchMembers = useCallback(async () => {
     const res = await fetch('/api/members', { cache: 'no-store' })
     const data = (await res.json()) as {
@@ -713,6 +733,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       cancelJoinApplication,
       registerEmployeeDirect,
       deleteMember,
+      updateWeeklyBriefing,
       fetchMembers,
     }),
     [
@@ -762,6 +783,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       cancelJoinApplication,
       registerEmployeeDirect,
       deleteMember,
+      updateWeeklyBriefing,
       fetchMembers,
     ],
   )

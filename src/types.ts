@@ -119,6 +119,31 @@ export interface AppSettings {
   _placeholder?: never
 }
 
+/** Manager-authored weekly briefing (금주 주요), Asia/Seoul Mon–Fri week. */
+export interface WeeklyBriefSchedule {
+  id: string
+  date: string
+  title: string
+  owner?: string
+  place?: string
+}
+
+export interface WeeklyBriefNote {
+  id: string
+  text: string
+}
+
+export interface WeeklyBriefing {
+  weekStart: string
+  goal: string
+  schedules: WeeklyBriefSchedule[]
+  deadlines: WeeklyBriefNote[]
+  risks: WeeklyBriefNote[]
+  /** Sticky pin shown whenever set */
+  pinNotice: string
+  updatedAt?: string
+}
+
 export type JoinAppStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
 
 export interface JoinApplication {
@@ -154,6 +179,8 @@ export interface AppState {
   reports: DailyReport[]
   topics: TopicCard[]
   weeklyTodos: WeeklyTodo[]
+  /** One entry per Asia/Seoul week (keyed by weekStart Monday) */
+  weeklyBriefings: WeeklyBriefing[]
   joinApplications: JoinApplication[]
   currentDate: string
   weekRange: { start: string; end: string }

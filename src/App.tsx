@@ -1,5 +1,6 @@
 'use client'
 
+import { BrandBlock } from './components/BrandBlock'
 import { EmployeeForm } from './components/EmployeeForm'
 import { JoinAdminScreen } from './components/JoinAdminScreen'
 import { LoginScreen } from './components/LoginScreen'
@@ -36,8 +37,7 @@ export default function App() {
       {isManager && (
         <aside className="sidenav">
           <div className="sidenav-brand">
-            <div className="brand-mark">일</div>
-            <span>일일업무</span>
+            <BrandBlock tone="dark" compact />
           </div>
           <nav>
             <button
@@ -94,8 +94,7 @@ export default function App() {
           {!isManager && (
             <>
               <div className="brand">
-                <div className="brand-mark">일</div>
-                일일업무보고
+                <BrandBlock tone="dark" compact />
               </div>
               <nav>
                 <button

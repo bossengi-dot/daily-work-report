@@ -1,6 +1,7 @@
 import { buildCarryoverItems } from '../lib/carryover'
 import { monthRangeOf, todaySeoul, weekRangeAround } from '../lib/dates'
 import { sql } from '../lib/db'
+import { normalizeWeeklyBriefings } from '../lib/weeklyBrief'
 import { createSeed } from '../seed'
 import type { AppState, DailyReport, WorkItem } from '../types'
 import type { AppStage } from './auth'
@@ -148,6 +149,7 @@ function migrateReportSections(report: DailyReport): DailyReport {
 
 /** Strip leftover PIN fields and ensure progress section exists. */
 function normalizeState(raw: AppState): AppState {
+  const weekStart = raw.weekRange?.start ?? todaySeoul()
   return {
     ...raw,
     settings: { ...raw.settings },
@@ -164,5 +166,6 @@ function normalizeState(raw: AppState): AppState {
       return rest
     }),
     reports: (raw.reports ?? []).map(migrateReportSections),
+    weeklyBriefings: normalizeWeeklyBriefings(raw.weeklyBriefings, weekStart),
   }
 }

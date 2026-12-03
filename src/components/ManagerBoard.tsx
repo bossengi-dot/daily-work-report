@@ -23,6 +23,7 @@ import {
   type DailyReport,
   type WorkItem,
 } from '../types'
+import { WeeklyBriefPanel } from './WeeklyBriefPanel'
 
 type FilterKey =
   | 'attention'
@@ -231,6 +232,8 @@ export function ManagerBoard() {
           </button>
         )}
       </div>
+
+      <WeeklyBriefPanel key={state.weekRange.start} editable />
 
       <div className="progress-duo">
         <div className="panel panel-pad progress-card">

@@ -1903,12 +1903,13 @@ tr.row-bar.bar-missing td:first-child {
     width: min(460px, 100%);
   }
 
-  .brief-edit-row.schedule {
+  .brief-edit-row.schedule,
+  .brief-edit-row.goal {
     grid-template-columns: 1fr;
   }
 
   .topnav .brand-block.compact {
-    max-width: 160px;
+    max-width: 220px;
   }
 }
 
@@ -1929,13 +1930,13 @@ tr.row-bar.bar-missing td:first-child {
 }
 
 .brand-block.compact .brand-logo {
-  width: 44px;
-  height: 30px;
+  width: 72px;
+  height: 48px;
 }
 
 .brand-block:not(.compact) .brand-logo {
-  width: 72px;
-  height: 48px;
+  width: 112px;
+  height: 75px;
 }
 
 .brand-copy {
@@ -1979,7 +1980,7 @@ tr.row-bar.bar-missing td:first-child {
 }
 
 .topnav .brand-block.compact {
-  max-width: 220px;
+  max-width: 280px;
 }
 
 .sidenav-brand .brand-block {
@@ -1989,7 +1990,7 @@ tr.row-bar.bar-missing td:first-child {
 }
 
 .sidenav-brand .brand-logo {
-  width: 120px;
+  width: 168px;
   height: auto;
   max-width: 100%;
 }
@@ -2034,6 +2035,41 @@ tr.row-bar.bar-missing td:first-child {
   margin: 0;
   font-size: 16px;
   letter-spacing: -0.02em;
+}
+
+.brief-title-field {
+  display: block;
+  width: min(100%, 28rem);
+}
+
+.brief-title-input {
+  width: 100%;
+  margin: 0;
+  border: 1px solid var(--slate-200);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--slate-900);
+  background: var(--white);
+}
+
+.brief-title-input::placeholder {
+  color: var(--slate-400);
+  font-weight: 700;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .brief-head {
@@ -2140,13 +2176,18 @@ tr.row-bar.bar-missing td:first-child {
 .brief-field input[type='text'],
 .brief-field input:not([type]),
 .brief-field input[type='date'],
-.brief-edit-row input {
+.brief-edit-row input,
+.brief-edit-row select {
   width: 100%;
   border: 1px solid var(--slate-200);
   border-radius: 8px;
   padding: 8px 10px;
   background: var(--white);
   color: var(--slate-800);
+}
+
+.brief-edit-row select {
+  min-width: 0;
 }
 
 .brief-field-head {
@@ -2165,6 +2206,10 @@ tr.row-bar.bar-missing td:first-child {
   display: grid;
   gap: 6px;
   align-items: center;
+}
+
+.brief-edit-row.goal {
+  grid-template-columns: 1.6fr 0.9fr auto;
 }
 
 .brief-edit-row.schedule {

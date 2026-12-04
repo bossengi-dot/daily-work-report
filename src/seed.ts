@@ -546,20 +546,26 @@ export function createSeed(): AppState {
     weeklyBriefings: [
       {
         weekStart: '2026-09-14',
-        goal: '콘젯 Nalta·출장 정산 마무리, 현장 스키드 일정 준수',
+        title: '금주 주요',
+        goals: [
+          {
+            id: 'goal-seed-1',
+            text: '콘젯 Nalta·출장 정산 마무리, 현장 스키드 일정 준수',
+            assigneeId: 'e1',
+          },
+        ],
         schedules: [
           {
             id: 'sch-seed-1',
             date: '2026-09-15',
             title: '콘젯 Nalta 점검',
-            owner: '박도형',
+            ownerId: 'e1',
             place: '기술실',
           },
           {
             id: 'sch-seed-2',
             date: '2026-09-17',
             title: '주간 진행 공유',
-            owner: '전체',
             place: '회의실 / Works',
           },
         ],

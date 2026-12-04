@@ -21,6 +21,7 @@ import type {
   DailyReport,
   Employee,
   JoinApplication,
+  WeeklyBriefGoal,
   WeeklyBriefNote,
   WeeklyBriefSchedule,
 } from '../types'
@@ -151,23 +152,54 @@ function mapReport(
   }
 }
 
-function sanitizeSchedules(raw: WeeklyBriefSchedule[]): WeeklyBriefSchedule[] {
+function sanitizeMemberId(raw: unknown, employeeIds: Set<string>): string | undefined {
+  if (typeof raw !== 'string') return undefined
+  const id = raw.trim().slice(0, 64)
+  if (!id) return undefined
+  if (employeeIds.has(id)) return id
+  return undefined
+}
+
+function sanitizeGoals(
+  raw: WeeklyBriefGoal[],
+  employeeIds: Set<string>,
+): WeeklyBriefGoal[] {
+  return raw
+    .filter((g) => g && typeof g === 'object')
+    .slice(0, 30)
+    .map((g) => ({
+      id: typeof g.id === 'string' && g.id ? g.id.slice(0, 64) : uid('goal'),
+      text: typeof g.text === 'string' ? g.text.trim().slice(0, 200) : '',
+      assigneeId: sanitizeMemberId(g.assigneeId, employeeIds),
+    }))
+    .filter((g) => g.text)
+}
+
+function sanitizeSchedules(
+  raw: WeeklyBriefSchedule[],
+  employeeIds: Set<string>,
+): WeeklyBriefSchedule[] {
   return raw
     .filter((s) => s && typeof s === 'object')
     .slice(0, 40)
-    .map((s) => ({
-      id: typeof s.id === 'string' && s.id ? s.id.slice(0, 64) : uid('sch'),
-      date: typeof s.date === 'string' ? s.date.slice(0, 10) : '',
-      title: typeof s.title === 'string' ? s.title.trim().slice(0, 120) : '',
-      owner:
-        typeof s.owner === 'string' && s.owner.trim()
-          ? s.owner.trim().slice(0, 60)
-          : undefined,
-      place:
-        typeof s.place === 'string' && s.place.trim()
-          ? s.place.trim().slice(0, 80)
-          : undefined,
-    }))
+    .map((s) => {
+      const legacyOwner =
+        typeof (s as WeeklyBriefSchedule & { owner?: string }).owner === 'string'
+          ? (s as WeeklyBriefSchedule & { owner?: string }).owner
+          : undefined
+      return {
+        id: typeof s.id === 'string' && s.id ? s.id.slice(0, 64) : uid('sch'),
+        date: typeof s.date === 'string' ? s.date.slice(0, 10) : '',
+        title: typeof s.title === 'string' ? s.title.trim().slice(0, 120) : '',
+        ownerId:
+          sanitizeMemberId(s.ownerId, employeeIds) ??
+          sanitizeMemberId(legacyOwner, employeeIds),
+        place:
+          typeof s.place === 'string' && s.place.trim()
+            ? s.place.trim().slice(0, 80)
+            : undefined,
+      }
+    })
     .filter((s) => s.title || s.date)
 }
 
@@ -1010,9 +1042,14 @@ export async function runAction(
       const existing =
         (state.weeklyBriefings ?? []).find((b) => b.weekStart === weekStart) ??
         emptyWeeklyBriefing(weekStart)
+      const employeeIds = liveEmployeeIdSet(state)
+      const nextGoals =
+        action.patch.goals !== undefined
+          ? sanitizeGoals(action.patch.goals, employeeIds)
+          : existing.goals
       const nextSchedules =
         action.patch.schedules !== undefined
-          ? sanitizeSchedules(action.patch.schedules)
+          ? sanitizeSchedules(action.patch.schedules, employeeIds)
           : existing.schedules
       const nextDeadlines =
         action.patch.deadlines !== undefined
@@ -1026,10 +1063,11 @@ export async function runAction(
         normalizeWeeklyBriefing(
           {
             ...existing,
-            goal:
-              action.patch.goal !== undefined
-                ? String(action.patch.goal).slice(0, 200)
-                : existing.goal,
+            title:
+              action.patch.title !== undefined
+                ? String(action.patch.title).trim().slice(0, 80)
+                : existing.title,
+            goals: nextGoals,
             schedules: nextSchedules,
             deadlines: nextDeadlines,
             risks: nextRisks,

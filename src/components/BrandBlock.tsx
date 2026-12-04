@@ -19,8 +19,8 @@ export function BrandBlock({
         className="brand-logo"
         src={logo}
         alt="유나텍"
-        width={compact ? 96 : 120}
-        height={compact ? 64 : 80}
+        width={compact ? 140 : 180}
+        height={compact ? 94 : 120}
       />
       <div className="brand-copy">
         {showAppName && <span className="brand-app">일일업무보고</span>}

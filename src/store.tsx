@@ -139,7 +139,10 @@ interface StoreValue {
   deleteMember: (employeeId: string) => Promise<{ ok: boolean; message?: string }>
   updateWeeklyBriefing: (
     patch: Partial<
-      Pick<WeeklyBriefing, 'goal' | 'schedules' | 'deadlines' | 'risks' | 'pinNotice'>
+      Pick<
+        WeeklyBriefing,
+        'title' | 'goals' | 'schedules' | 'deadlines' | 'risks' | 'pinNotice'
+      >
     >,
     weekStart?: string,
   ) => Promise<{ ok: boolean; message?: string }>
@@ -646,7 +649,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const updateWeeklyBriefing = useCallback(
     async (
       patch: Partial<
-        Pick<WeeklyBriefing, 'goal' | 'schedules' | 'deadlines' | 'risks' | 'pinNotice'>
+        Pick<
+          WeeklyBriefing,
+          'title' | 'goals' | 'schedules' | 'deadlines' | 'risks' | 'pinNotice'
+        >
       >,
       weekStart?: string,
     ) => {

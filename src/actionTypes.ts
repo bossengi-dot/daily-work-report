@@ -89,7 +89,7 @@ export type ClientAction =
       patch: Partial<
         Pick<
           WeeklyBriefing,
-          'goal' | 'schedules' | 'deadlines' | 'risks' | 'pinNotice'
+          'title' | 'goals' | 'schedules' | 'deadlines' | 'risks' | 'pinNotice'
         >
       >
     }

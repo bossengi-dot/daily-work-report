@@ -40,7 +40,8 @@ const state: AppState = {
   weeklyBriefings: [
     {
       weekStart: '2026-12-01',
-      goal: 'shared goal',
+      title: '',
+      goals: [{ id: 'g1', text: 'shared goal', assigneeId: 'e1' }],
       schedules: [],
       deadlines: [],
       risks: [],

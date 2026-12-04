@@ -120,11 +120,19 @@ export interface AppSettings {
 }
 
 /** Manager-authored weekly briefing (금주 주요), Asia/Seoul Mon–Fri week. */
+export interface WeeklyBriefGoal {
+  id: string
+  text: string
+  /** Employee id when assigned */
+  assigneeId?: string
+}
+
 export interface WeeklyBriefSchedule {
   id: string
   date: string
   title: string
-  owner?: string
+  /** Employee id when assigned (optional) */
+  ownerId?: string
   place?: string
 }
 
@@ -135,7 +143,9 @@ export interface WeeklyBriefNote {
 
 export interface WeeklyBriefing {
   weekStart: string
-  goal: string
+  /** Section heading shown to everyone; empty → default "금주 주요" */
+  title: string
+  goals: WeeklyBriefGoal[]
   schedules: WeeklyBriefSchedule[]
   deadlines: WeeklyBriefNote[]
   risks: WeeklyBriefNote[]

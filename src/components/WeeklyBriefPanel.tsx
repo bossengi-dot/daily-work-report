@@ -4,10 +4,18 @@ import { useMemo, useState } from 'react'
 import {
   briefingHasContent,
   currentWeeklyBriefing,
+  displayBriefTitle,
   emptyWeeklyBriefing,
+  memberLabel,
+  resolveMemberId,
 } from '../lib/weeklyBrief'
 import { useStore } from '../store'
-import type { WeeklyBriefNote, WeeklyBriefSchedule } from '../types'
+import type {
+  Employee,
+  WeeklyBriefGoal,
+  WeeklyBriefNote,
+  WeeklyBriefSchedule,
+} from '../types'
 
 function uid(prefix: string) {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
@@ -23,26 +31,67 @@ function PinBanner({ text }: { text: string }) {
   )
 }
 
+function MemberSelect({
+  value,
+  employees,
+  onChange,
+  ariaLabel,
+}: {
+  value: string
+  employees: Employee[]
+  onChange: (next: string) => void
+  ariaLabel: string
+}) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      aria-label={ariaLabel}
+    >
+      <option value="">담당(선택)</option>
+      {employees.map((e) => (
+        <option key={e.id} value={e.id}>
+          {e.name}
+          {e.dept ? ` · ${e.dept}` : ''}
+        </option>
+      ))}
+    </select>
+  )
+}
+
 function ReadOnlyBody({
-  goal,
+  goals,
   schedules,
   deadlines,
   risks,
+  employees,
 }: {
-  goal: string
+  goals: WeeklyBriefGoal[]
   schedules: WeeklyBriefSchedule[]
   deadlines: WeeklyBriefNote[]
   risks: WeeklyBriefNote[]
+  employees: Employee[]
 }) {
+  const visibleGoals = goals.filter((g) => g.text.trim())
   const hasSched = schedules.some((s) => s.title.trim() || s.date.trim())
   const hasDead = deadlines.some((d) => d.text.trim())
   const hasRisk = risks.some((r) => r.text.trim())
   return (
     <div className="brief-body">
-      {goal.trim() && (
+      {visibleGoals.length > 0 && (
         <div className="brief-row">
           <div className="brief-label">금주 목표</div>
-          <div className="brief-goal">{goal.trim()}</div>
+          <ul className="brief-list">
+            {visibleGoals.map((g) => {
+              const who = memberLabel(g.assigneeId, employees)
+              return (
+                <li key={g.id}>
+                  <span className="brief-goal">{g.text.trim()}</span>
+                  {who && <em>{who}</em>}
+                </li>
+              )
+            })}
+          </ul>
         </div>
       )}
       {hasSched && (
@@ -51,17 +100,18 @@ function ReadOnlyBody({
           <ul className="brief-list">
             {schedules
               .filter((s) => s.title.trim() || s.date.trim())
-              .map((s) => (
-                <li key={s.id}>
-                  <strong>{s.date || '—'}</strong>
-                  <span>{s.title || '제목 없음'}</span>
-                  {(s.owner || s.place) && (
-                    <em>
-                      {[s.owner, s.place].filter(Boolean).join(' · ')}
-                    </em>
-                  )}
-                </li>
-              ))}
+              .map((s) => {
+                const who = memberLabel(s.ownerId, employees)
+                return (
+                  <li key={s.id}>
+                    <strong>{s.date || '—'}</strong>
+                    <span>{s.title || '제목 없음'}</span>
+                    {(who || s.place) && (
+                      <em>{[who, s.place].filter(Boolean).join(' · ')}</em>
+                    )}
+                  </li>
+                )
+              })}
           </ul>
         </div>
       )}
@@ -93,13 +143,34 @@ function ReadOnlyBody({
   )
 }
 
+function withResolvedMembers(
+  briefing: ReturnType<typeof currentWeeklyBriefing>,
+  employees: Employee[],
+) {
+  return {
+    ...briefing,
+    goals: briefing.goals.map((g) => ({
+      ...g,
+      assigneeId: resolveMemberId(g.assigneeId, employees),
+    })),
+    schedules: briefing.schedules.map((s) => ({
+      ...s,
+      ownerId: resolveMemberId(s.ownerId, employees),
+    })),
+  }
+}
+
 /** Sticky pin + 금주 주요. Manager can edit; employees always see read-only. */
 export function WeeklyBriefPanel({ editable = false }: { editable?: boolean }) {
   const { state, updateWeeklyBriefing } = useStore()
-  const saved = useMemo(() => currentWeeklyBriefing(state), [state])
+  const saved = useMemo(
+    () => withResolvedMembers(currentWeeklyBriefing(state), state.employees),
+    [state],
+  )
   const weekLabel = `${state.weekRange.start} ~ ${state.weekRange.end}`
 
-  const [goal, setGoal] = useState(saved.goal)
+  const [title, setTitle] = useState(saved.title)
+  const [goals, setGoals] = useState<WeeklyBriefGoal[]>(saved.goals)
   const [pinNotice, setPinNotice] = useState(saved.pinNotice)
   const [schedules, setSchedules] = useState<WeeklyBriefSchedule[]>(saved.schedules)
   const [deadlines, setDeadlines] = useState<WeeklyBriefNote[]>(saved.deadlines)
@@ -108,7 +179,8 @@ export function WeeklyBriefPanel({ editable = false }: { editable?: boolean }) {
   const [editing, setEditing] = useState(false)
 
   const loadFromSaved = () => {
-    setGoal(saved.goal)
+    setTitle(saved.title)
+    setGoals(saved.goals)
     setPinNotice(saved.pinNotice)
     setSchedules(saved.schedules)
     setDeadlines(saved.deadlines)
@@ -124,7 +196,8 @@ export function WeeklyBriefPanel({ editable = false }: { editable?: boolean }) {
   const save = async () => {
     setBusy(true)
     const result = await updateWeeklyBriefing({
-      goal,
+      title,
+      goals,
       pinNotice,
       schedules,
       deadlines,
@@ -136,13 +209,16 @@ export function WeeklyBriefPanel({ editable = false }: { editable?: boolean }) {
 
   const resetDraft = () => {
     const blank = emptyWeeklyBriefing(state.weekRange.start)
-    setGoal(blank.goal)
+    setTitle(blank.title)
+    setGoals([])
     setPinNotice(blank.pinNotice)
     setSchedules([])
     setDeadlines([])
     setRisks([])
     setEditing(true)
   }
+
+  const heading = displayBriefTitle(editing ? title : saved.title)
 
   return (
     <div className="weekly-brief">
@@ -151,7 +227,21 @@ export function WeeklyBriefPanel({ editable = false }: { editable?: boolean }) {
       <section className="panel panel-pad brief-panel">
         <div className="brief-head">
           <div>
-            <h2>금주 주요</h2>
+            {editable && editing ? (
+              <label className="brief-title-field">
+                <span className="sr-only">섹션 제목</span>
+                <input
+                  className="brief-title-input"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="금주 주요"
+                  maxLength={80}
+                  aria-label="금주 주요 제목"
+                />
+              </label>
+            ) : (
+              <h2>{heading}</h2>
+            )}
             <p>
               {weekLabel}
               {saved.updatedAt ? ` · 저장 ${saved.updatedAt}` : ''}
@@ -177,10 +267,11 @@ export function WeeklyBriefPanel({ editable = false }: { editable?: boolean }) {
           <>
             {briefingHasContent(saved) ? (
               <ReadOnlyBody
-                goal={saved.goal}
+                goals={saved.goals}
                 schedules={saved.schedules}
                 deadlines={saved.deadlines}
                 risks={saved.risks}
+                employees={state.employees}
               />
             ) : (
               <p className="hint">아직 등록된 금주 주요가 없습니다. 편집에서 작성하세요.</p>
@@ -199,15 +290,69 @@ export function WeeklyBriefPanel({ editable = false }: { editable?: boolean }) {
                 maxLength={300}
               />
             </label>
-            <label className="brief-field">
-              <span>금주 목표 한 줄</span>
-              <input
-                value={goal}
-                onChange={(e) => setGoal(e.target.value)}
-                placeholder="이번 주 목표"
-                maxLength={200}
-              />
-            </label>
+
+            <div className="brief-field">
+              <div className="brief-field-head">
+                <span>금주 목표</span>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() =>
+                    setGoals((list) => [
+                      ...list,
+                      { id: uid('goal'), text: '', assigneeId: undefined },
+                    ])
+                  }
+                >
+                  + 목표
+                </button>
+              </div>
+              <div className="brief-edit-rows">
+                {goals.map((g, idx) => (
+                  <div key={g.id} className="brief-edit-row goal">
+                    <input
+                      value={g.text}
+                      onChange={(e) =>
+                        setGoals((list) =>
+                          list.map((x, i) =>
+                            i === idx ? { ...x, text: e.target.value } : x,
+                          ),
+                        )
+                      }
+                      placeholder="이번 주 목표"
+                      maxLength={200}
+                    />
+                    <MemberSelect
+                      value={g.assigneeId ?? ''}
+                      employees={state.employees}
+                      ariaLabel="목표 담당"
+                      onChange={(next) =>
+                        setGoals((list) =>
+                          list.map((x, i) =>
+                            i === idx
+                              ? { ...x, assigneeId: next || undefined }
+                              : x,
+                          ),
+                        )
+                      }
+                    />
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() =>
+                        setGoals((list) => list.filter((_, i) => i !== idx))
+                      }
+                      aria-label="목표 삭제"
+                    >
+                      삭제
+                    </button>
+                  </div>
+                ))}
+                {!goals.length && (
+                  <p className="hint">목표가 없습니다. + 목표로 추가하세요.</p>
+                )}
+              </div>
+            </div>
 
             <div className="brief-field">
               <div className="brief-field-head">
@@ -218,7 +363,13 @@ export function WeeklyBriefPanel({ editable = false }: { editable?: boolean }) {
                   onClick={() =>
                     setSchedules((list) => [
                       ...list,
-                      { id: uid('sch'), date: state.currentDate, title: '', owner: '', place: '' },
+                      {
+                        id: uid('sch'),
+                        date: state.currentDate,
+                        title: '',
+                        ownerId: undefined,
+                        place: '',
+                      },
                     ])
                   }
                 >
@@ -251,16 +402,19 @@ export function WeeklyBriefPanel({ editable = false }: { editable?: boolean }) {
                       }
                       placeholder="제목"
                     />
-                    <input
-                      value={s.owner ?? ''}
-                      onChange={(e) =>
+                    <MemberSelect
+                      value={s.ownerId ?? ''}
+                      employees={state.employees}
+                      ariaLabel="일정 담당"
+                      onChange={(next) =>
                         setSchedules((list) =>
                           list.map((x, i) =>
-                            i === idx ? { ...x, owner: e.target.value } : x,
+                            i === idx
+                              ? { ...x, ownerId: next || undefined }
+                              : x,
                           ),
                         )
                       }
-                      placeholder="담당(선택)"
                     />
                     <input
                       value={s.place ?? ''}
